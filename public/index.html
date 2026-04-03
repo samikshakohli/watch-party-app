@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Watch Party</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+        }
+
+        #chat {
+            list-style: none;
+        }
+
+        li {
+            padding: 5px;
+            border-bottom: 1px solid #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Watch Party 🎬</h2>
+
+    <!-- VIDEO -->
+    <video id="video" width="500" controls>
+        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+    </video>
+
+    <br><br>
+
+    <!-- CHAT -->
+    <input id="username" placeholder="Your name">
+    <br><br>
+    <input id="message" placeholder="Type message">
+    <button id="sendBtn">Send</button>
+
+
+    <ul id="chat"></ul>
+
+    <!-- IMPORTANT: socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        const socket = io();
+
+        // SEND MESSAGE
+        document.getElementById('sendBtn').addEventListener('click', () => {
+            const input = document.getElementById('message');
+            const username = document.getElementById('username').value;
+            socket.emit('chat message', username + ": " + input.value);
+            input.value = '';
+        });
+
+        // RECEIVE MESSAGE
+        socket.on('chat message', (msg) => {
+            const li = document.createElement('li');
+            li.textContent = msg;
+            document.getElementById('chat').appendChild(li);
+        });
+
+        // VIDEO SYNC
+        const video = document.getElementById('video');
+
+        video.addEventListener('play', () => {
+            socket.emit('play');
+        });
+
+        video.addEventListener('pause', () => {
+            socket.emit('pause');
+        });
+
+        socket.on('play', () => {
+            video.play();
+        });
+
+        socket.on('pause', () => {
+            video.pause();
+        });
+    </script>
+
+</body>
+
+</html>
