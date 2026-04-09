@@ -8,20 +8,42 @@ app.use(express.static('public'));
 io.on('connection', (socket) => {
     console.log('User connected');
 
-    socket.on('chat message', (msg) => {
-        io.emit('chat message', msg);
+    // JOIN ROOM
+    socket.on('join room', (roomId) => {
+        socket.join(roomId);
+        console.log("User joined room:", roomId);
     });
 
-    socket.on('play', () => {
-        socket.broadcast.emit('play');
+    // CHAT
+    socket.on('chat message', ({ roomId, msg }) => {
+        io.to(roomId).emit('chat message', msg);
     });
 
-    socket.on('pause', () => {
-        socket.broadcast.emit('pause');
+    // PLAY
+    socket.on('play', (roomId) => {
+        socket.to(roomId).emit('play');
+    });
+
+    // PAUSE
+    socket.on('pause', (roomId) => {
+        socket.to(roomId).emit('pause');
+    });
+
+    // CHANGE VIDEO
+    socket.on('change video', ({ roomId, videoId }) => {
+        console.log("Video changed in room:", roomId, videoId);
+
+        io.to(roomId).emit('change video', videoId);
+    });
+
+    socket.on('disconnect', () => {
+        console.log('User disconnected');
     });
 });
 
-// ✅ THIS PART WAS MISSING
-http.listen(3000, () => {
-    console.log('Server running on http://localhost:3000');
+// PORT FIX (IMPORTANT FOR RENDER)
+const PORT = process.env.PORT || 3000;
+
+http.listen(PORT, () => {
+    console.log('Server running on port ' + PORT);
 });
